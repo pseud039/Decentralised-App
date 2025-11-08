@@ -1,74 +1,61 @@
-import { useState, useEffect } from "react";
-import logo from "../assets/logo.jpg";
-import googlelogo from "../assets/google.png";
-import metamasklogo from "../assets/metamask.png";
-import RegisterModal from "../components/Overlay/RegisterModal";
-import LoginModal from "../components/Overlay/LoginModal";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-import { useAuth } from "../hooks/useAuth";
+"use client"
 
-type ButtonType = string | null;
+import { useState, useEffect } from "react"
+import googlelogo from "../assets/google.png"
+import metamasklogo from "../assets/metamask.png"
+import RegisterModal from "../components/Overlay/RegisterModal"
+import LoginModal from "../components/Overlay/LoginModal"
+import { ToastContainer } from "react-toastify"
+import "react-toastify/dist/ReactToastify.css"
+import { useAuth } from "../hooks/useAuth"
+
+type ButtonType = string | null
 
 const LoginPage = () => {
-  const { handleGoogleAuth, connectWallet } = useAuth();
-  const [registerModal, setRegisterModal] = useState(false);
-  const [loginModal, setLoginModal] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const [activeButton, setActiveButton] = useState<ButtonType>(null);
+  const { handleGoogleAuth, connectWallet } = useAuth()
+  const [registerModal, setRegisterModal] = useState(false)
+  const [loginModal, setLoginModal] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+  const [activeButton, setActiveButton] = useState<ButtonType>(null)
 
   useEffect(() => {
-    localStorage.setItem("userID", "");
+    localStorage.setItem("userID", "")
 
     // Fade-in animation on load
     setTimeout(() => {
-      setLoaded(true);
-    }, 300);
+      setLoaded(true)
+    }, 300)
 
-    return () => {};
-  }, []);
+    return () => {}
+  }, [])
 
   const toggleRegisterModal = () => {
-    setRegisterModal(!registerModal);
-  };
+    setRegisterModal(!registerModal)
+  }
 
   const toggleLoginModal = () => {
-    setLoginModal(!loginModal);
-  };
+    setLoginModal(!loginModal)
+  }
 
   const handleButtonHover = (button: ButtonType) => {
-    setActiveButton(button);
-  };
+    setActiveButton(button)
+  }
 
   const resetButtonHover = () => {
-    setActiveButton(null);
-  };
+    setActiveButton(null)
+  }
 
   return (
     <>
-      {registerModal && (
-        <RegisterModal
-          toggleRegisterModal={toggleRegisterModal}
-          isVisible={registerModal}
-        />
-      )}
-      {loginModal && (
-        <LoginModal
-          toggleLoginModal={toggleLoginModal}
-          isVisible={loginModal}
-        />
-      )}
+      {registerModal && <RegisterModal toggleRegisterModal={toggleRegisterModal} isVisible={registerModal} />}
+      {loginModal && <LoginModal toggleLoginModal={toggleLoginModal} isVisible={loginModal} />}
 
       <div
-        className={`w-full min-h-screen bg-black text-white overflow-hidden ${
+        className={`w-full min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden ${
           loaded ? "opacity-100" : "opacity-0"
         } transition-all duration-1000`}
       >
-        <ToastContainer
-          bodyClassName={() =>
-            "text-sm font-medium block p-3 bg-gray-900 border-l-4 border-cyan-500"
-          }
-        />
+        <ToastContainer bodyClassName={() => "text-sm font-medium block p-3 bg-gray-900 border-l-4 border-cyan-500"} />
 
         {/* Animated background elements */}
         <div className="absolute inset-0 overflow-hidden">
@@ -91,127 +78,94 @@ const LoginPage = () => {
           <div className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-purple-500/10 blur-3xl animate-pulse-slower"></div>
         </div>
 
-        {/* Main content */}
-        <div className="relative z-10 w-full h-screen flex items-center justify-center p-4">
-          <div className="w-full max-w-6xl flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-16">
-            {/* Logo section */}
-            <div
-              className="w-full lg:w-1/2 flex items-center justify-center animate-fadeIn"
-              style={{ animationDelay: "0.3s" }}
-            >
-              <div className="relative group">
-                <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full blur-md opacity-70 group-hover:opacity-100 transition-opacity duration-300 scale-105"></div>
-                <img
-                  src={logo}
-                  alt="logo"
-                  className="relative z-10 max-w-full w-auto max-h-80 hover:scale-105 transition-transform duration-500"
-                />
+        <div className="relative z-10 w-full min-h-screen flex flex-col items-center justify-center p-4">
+          <div className="w-full max-w-md">
+            <div className="text-center mb-12 animate-fadeIn" style={{ animationDelay: "0.3s" }}>
+              <h1 className="text-5xl font-bold mb-3 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                DECENTRALIZED-X
+              </h1>
+              <p className="text-lg text-gray-300 font-medium">Your Voice, Your Power</p>
+              <p className="text-sm text-gray-400 mt-2">Free speech on the blockchain</p>
+            </div>
+
+            <div className="animate-slideUp" style={{ animationDelay: "0.6s" }}>
+              <div className="relative bg-slate-800/50 backdrop-blur-xl border border-slate-700/50 p-8 rounded-2xl shadow-2xl hover:border-cyan-500/30 transition-all duration-300">
+                <div className="relative z-10 space-y-4">
+                  {/* Google Auth */}
+                  <button
+                    onClick={handleGoogleAuth}
+                    onMouseEnter={() => handleButtonHover("google")}
+                    onMouseLeave={resetButtonHover}
+                    className={`w-full bg-slate-700/50 hover:bg-slate-600/70 text-white py-3 px-4 rounded-xl flex items-center justify-center gap-3 transition-all duration-300 border border-slate-600/50 hover:border-cyan-500/50 ${
+                      activeButton === "google" ? "neon-glow-cyan" : ""
+                    } animate-fadeIn`}
+                    style={{ animationDelay: "0.9s" }}
+                  >
+                    <img src={googlelogo || "/placeholder.svg"} width={20} alt="google" />
+                    <span className="font-medium">Continue with Google</span>
+                  </button>
+
+                  {/* MetaMask Auth */}
+                  <button
+                    onClick={connectWallet}
+                    onMouseEnter={() => handleButtonHover("metamask")}
+                    onMouseLeave={resetButtonHover}
+                    className={`w-full bg-slate-700/50 hover:bg-slate-600/70 text-white py-3 px-4 rounded-xl flex items-center justify-center gap-3 transition-all duration-300 border border-slate-600/50 hover:border-purple-500/50 ${
+                      activeButton === "metamask" ? "neon-glow-purple" : ""
+                    } animate-fadeIn`}
+                    style={{ animationDelay: "1.1s" }}
+                  >
+                    <img src={metamasklogo || "/placeholder.svg"} width={20} alt="metamask" />
+                    <span className="font-medium">Connect Wallet</span>
+                  </button>
+
+                  {/* Divider */}
+                  <div className="relative my-6 animate-fadeIn" style={{ animationDelay: "1.3s" }}>
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-slate-600/50"></div>
+                    </div>
+                    <div className="relative flex justify-center">
+                      <span className="bg-slate-800/50 px-3 text-xs text-gray-400 uppercase tracking-wider">or</span>
+                    </div>
+                  </div>
+
+                  {/* Register Button */}
+                  <button
+                    onClick={toggleRegisterModal}
+                    onMouseEnter={() => handleButtonHover("register")}
+                    onMouseLeave={resetButtonHover}
+                    className={`w-full bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-slate-950 py-3 px-4 rounded-xl font-semibold transition-all duration-300 ${
+                      activeButton === "register" ? "neon-glow-multi shadow-lg" : ""
+                    } animate-fadeIn`}
+                    style={{ animationDelay: "1.5s" }}
+                  >
+                    Create Account
+                  </button>
+
+                  {/* Sign In Link */}
+                  <p
+                    className="text-center text-gray-400 pt-2 text-sm animate-fadeIn"
+                    style={{ animationDelay: "1.7s" }}
+                  >
+                    Already registered?{" "}
+                    <button
+                      onClick={toggleLoginModal}
+                      className="text-cyan-400 hover:text-cyan-300 font-semibold relative group focus:outline-none"
+                    >
+                      Sign in
+                      <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300"></span>
+                    </button>
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Login form section */}
             <div
-              className="w-full lg:w-1/2 animate-slideUp"
-              style={{ animationDelay: "0.6s" }}
+              className="text-center mt-12 text-xs text-gray-500 space-y-2 animate-fadeIn"
+              style={{ animationDelay: "1.9s" }}
             >
-              <div className="relative bg-gray-900/70 backdrop-blur-md p-8 rounded-xl shadow-xl">
-                <div className="relative z-10">
-                  {/* Heading */}
-                  <div className="text-center mb-8">
-                    <h1
-                      className="text-4xl font-bold mb-3 neon-text-cyan animate-textReveal"
-                      style={{ animationDelay: "0.9s" }}
-                    >
-                      Decentralize Your Voice
-                    </h1>
-                    <p
-                      className="text-lg text-gray-300 font-medium animate-fadeIn"
-                      style={{ animationDelay: "1.2s" }}
-                    >
-                      Get started today
-                    </p>
-                  </div>
-
-                  {/* Buttons */}
-                  <div className="space-y-4">
-                    <button
-                      onClick={handleGoogleAuth}
-                      onMouseEnter={() => handleButtonHover("google")}
-                      onMouseLeave={resetButtonHover}
-                      className={`w-full bg-gray-800 hover:bg-gray-700 text-white py-3 px-4 rounded-lg flex items-center justify-center gap-3 transition-all duration-300 ${
-                        activeButton === "google" ? "neon-glow-cyan" : ""
-                      } animate-fadeIn`}
-                      style={{ animationDelay: "1.5s" }}
-                    >
-                      <img
-                        src={googlelogo}
-                        width={20}
-                        alt="google"
-                        className="animate-spin-slow"
-                      />
-                      <span className="font-medium">Sign up with Google</span>
-                    </button>
-
-                    <button
-                      onClick={connectWallet}
-                      onMouseEnter={() => handleButtonHover("metamask")}
-                      onMouseLeave={resetButtonHover}
-                      className={`w-full bg-gray-800 hover:bg-gray-700 text-white py-3 px-4 rounded-lg flex items-center justify-center gap-3 transition-all duration-300 ${
-                        activeButton === "metamask" ? "neon-glow-purple" : ""
-                      } animate-fadeIn`}
-                      style={{ animationDelay: "1.5s" }}
-                    >
-                      <img
-                        src={metamasklogo}
-                        width={20}
-                        alt="metamask"
-                        className="animate-spin-slow"
-                      />
-                      <span className="font-medium">Sign up with MetaMask</span>
-                    </button>
-
-                    <div
-                      className="relative my-6 animate-fadeIn"
-                      style={{ animationDelay: "1.9s" }}
-                    >
-                      <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-gray-700"></div>
-                      </div>
-                      <div className="relative flex justify-center">
-                        <span className="bg-gray-900 px-4 text-sm text-gray-400">
-                          or
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={toggleRegisterModal}
-                      onMouseEnter={() => handleButtonHover("register")}
-                      onMouseLeave={resetButtonHover}
-                      className={`w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white py-3 px-4 rounded-lg font-medium transition-all duration-300 ${
-                        activeButton === "register" ? "neon-glow-multi" : ""
-                      } animate-fadeIn`}
-                      style={{ animationDelay: "2.1s" }}
-                    >
-                      Register
-                    </button>
-
-                    <p
-                      className="text-center text-gray-400 pt-4 animate-fadeIn"
-                      style={{ animationDelay: "2.3s" }}
-                    >
-                      Already have an Account?{" "}
-                      <button
-                        onClick={toggleLoginModal}
-                        className="text-cyan-400 hover:text-cyan-300 hover:underline focus:outline-none font-medium relative group"
-                      >
-                        Sign in
-                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-cyan-400 group-hover:w-full transition-all duration-300"></span>
-                      </button>
-                    </p>
-                  </div>
-                </div>
-              </div>
+              <p>Secure • Decentralized • Censorship-Resistant</p>
+              <p>Join the revolution in free speech</p>
             </div>
           </div>
         </div>
@@ -224,14 +178,6 @@ const LoginPage = () => {
         
         * {
           font-family: 'Outfit', sans-serif;
-        }
-        
-        /* Neon text effects */
-        .neon-text-cyan {
-          color: #fff;
-          text-shadow: 0 0 5px rgba(6, 182, 212, 0.7),
-                       0 0 10px rgba(6, 182, 212, 0.5),
-                       0 0 15px rgba(6, 182, 212, 0.3);
         }
         
         /* Neon glow effects for buttons */
@@ -368,26 +314,12 @@ const LoginPage = () => {
           to { transform: translateY(0); opacity: 1; }
         }
         
-        @keyframes textReveal {
-          0% { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
-          100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
-        }
-        
-        @keyframes spinSlow {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        
         .animate-fadeIn {
           animation: fadeIn 0.8s ease forwards;
         }
         
         .animate-slideUp {
           animation: slideUp 0.8s ease forwards;
-        }
-        
-        .animate-textReveal {
-          animation: textReveal 1s cubic-bezier(0.77, 0, 0.18, 1) forwards;
         }
         
         .animate-pulse-slow {
@@ -398,15 +330,6 @@ const LoginPage = () => {
           animation: pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
         
-        .animate-spin-slow {
-          animation: spinSlow 8s linear infinite;
-          animation-play-state: paused;
-        }
-        
-        button:hover .animate-spin-slow {
-          animation-play-state: running;
-        }
-        
         @keyframes pulse {
           0%, 100% { opacity: 0.3; transform: scale(1); }
           50% { opacity: 0.7; transform: scale(1.1); }
@@ -414,7 +337,7 @@ const LoginPage = () => {
         `}
       </style>
     </>
-  );
-};
+  )
+}
 
-export default LoginPage;
+export default LoginPage

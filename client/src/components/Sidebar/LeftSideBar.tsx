@@ -133,14 +133,12 @@ const LeftSideBar = () => {
   }, [dropdownPopoverShow, moreDropdownShow]);
 
   return (
-    <div className="flex flex-col fixed border-r h-screen flex-shrink-0 w-20 lg:w-80 border-gray-700">
+    <div className="flex flex-col fixed border-r h-screen flex-shrink-0 rounded-xl w-20 lg:w-72 border-slate-700 bg-slate-900">
       <div
-        className="relative flex flex-col p-3 lg:p-4 lg:pl-12 gap-y-2"
-        style={{ fontFamily: "Roboto", fontWeight: 300 }}
+        className="flex flex-col p-4 lg:px-6 gap-y-1"
+        style={{ fontFamily: "Roboto", fontWeight: 400 }}
       >
-        <div className="mb-2">
-          <img src={logo} alt="logo" width={60} height={60} />
-        </div>
+       
 
         {bannerItems.map(({ name, icon, route }) => (
           <button
@@ -149,11 +147,13 @@ const LeftSideBar = () => {
               setActivePage(name);
               if (route) navigate(route);
             }}
-            className={`flex items-center gap-2 hover:text-blue-400 transition duration-300 text-xl ${
-              activePage === name ? "text-blue-600 bg-gray-900" : "text-white"
-            } p-2 rounded`}
+            className={`flex items-center gap-4 text-xl p-3 rounded-full transition-colors ${
+              activePage === name
+                ? "font-bold"
+                : "hover:bg-slate-800"
+            }`}
           >
-            <span className="text-4xl">{icon}</span>
+            <span className="text-3xl">{icon}</span>
             <span className="hidden lg:block">{name}</span>
           </button>
         ))}
@@ -161,9 +161,9 @@ const LeftSideBar = () => {
         <button
           ref={btnMoreRef}
           onClick={toggleMoreDropdown}
-          className="flex items-center gap-2 text-xl text-white p-2 rounded hover:text-blue-400 transition duration-300"
+          className="flex items-center gap-4 text-xl p-3 rounded-full hover:bg-slate-800 transition-colors"
         >
-          <span className="text-4xl">
+          <span className="text-3xl">
             <IoIosMore />
           </span>
           <span className="hidden lg:block">More</span>
@@ -172,8 +172,8 @@ const LeftSideBar = () => {
         <div
           ref={moreDropdownRef}
           className={`${
-            moreDropdownShow ? "block animate-fade-in" : "hidden"
-          } absolute shadow-lg shadow-blue-500 rounded py-2 bg-black z-10`}
+            moreDropdownShow ? "block" : "hidden"
+          } absolute bg-slate-800 border border-slate-700 rounded-xl py-2 z-10`}
           style={{
             minWidth: "12rem",
             top: "-20px !important",
@@ -182,33 +182,33 @@ const LeftSideBar = () => {
         >
           <button
             onClick={() => navigate("/bookmarks")}
-            className="text-sm py-4 px-4 font-normal block w-full whitespace-nowrap hover:bg-gray-700 transition duration-300"
+            className="text-sm py-3 px-4 block w-full text-left hover:bg-slate-700 transition-colors"
           >
             Bookmarks
           </button>
-          <button className="text-sm py-4 px-4 font-normal block w-full whitespace-nowrap hover:bg-gray-700 transition duration-300">
+          <button className="text-sm py-3 px-4 block w-full text-left hover:bg-slate-700 transition-colors">
             Help
           </button>
         </div>
 
         <button
-          className="bg-[#345eeb] hover:bg-[#78c7ff] hover:text-black transition duration-300 ease-in-out text-white ml-1 p-3 px-6 lg:px-16 mb-8 mr-5 rounded-full flex items-center justify-center gap-2"
-          style={{ fontWeight: 600 }}
+          className="bg-[#345eeb] hover:bg-[#4d6eeb] text-white font-semibold mt-2 p-3 lg:px-20 rounded-full transition-colors"
         >
-          Post
+          <span className="hidden lg:inline">Post</span>
+          <span className="lg:hidden text-xl">+</span>
         </button>
+      </div>
 
-        <div className="relative flex items-center p-2">
+      <div className="mt-auto p-4 lg:px-6">
+        <div className="relative flex items-center gap-3 p-2 rounded-full hover:bg-slate-800 transition-colors cursor-pointer">
           <img
             src={user?.avatar}
             alt="avatar"
-            height={40}
-            width={40}
-            className="rounded-full mr-5 bg-white"
+            className="w-10 h-10 rounded-full bg-white flex-shrink-0"
           />
-          <div className="hidden lg:block flex-col text-sm">
-            <p className="font-bold">{user?.name}</p>
-            <p className="text-gray-500">
+          <div className="hidden lg:flex flex-col flex-1 min-w-0">
+            <p className="font-semibold text-sm truncate">{user?.name}</p>
+            <p className="text-gray-500 text-sm truncate">
               @{generateUserID(address) || usernameID}
             </p>
           </div>
@@ -216,28 +216,28 @@ const LeftSideBar = () => {
           <button
             ref={btnDropdownRef}
             onClick={toggleDropdown}
-            className="relative hidden lg:block"
+            className="hidden lg:block"
           >
-            <IoIosMore className="text-2xl ml-16" />
+            <IoIosMore className="text-xl" />
           </button>
 
           <div
             ref={popoverDropdownRef}
             className={`${
-              dropdownPopoverShow ? "block animate-fade-in" : "hidden"
-            } absolute shadow-lg shadow-blue-500 rounded py-2 bg-black`}
-            style={{ minWidth: "12rem", top: "-20px", right: 0 }}
+              dropdownPopoverShow ? "block" : "hidden"
+            } absolute bg-slate-800 border border-slate-700 rounded-xl py-2 z-10`}
+            style={{ minWidth: "12rem", bottom: "60px", left: 0 }}
           >
             <button
-              className="text-sm py-4 px-4 font-normal block w-full whitespace-nowrap hover:bg-gray-700 transition duration-300"
+              className="text-sm py-3 px-4 block w-full text-left hover:bg-slate-700 transition-colors"
               onClick={handleLogout}
             >
               Log out @{usernameID}
             </button>
-            <div className="h-0 border-t border-blue-500 opacity-25" />
-            <button className="flex items-center gap-4 py-2 px-4">
-              <p>Add an existing account</p>
-              <FaPlus className="p-1 text-lg bg-blue-600 rounded-full" />
+            <div className="border-t border-slate-700 my-1" />
+            <button className="flex items-center justify-between w-full py-3 px-4 text-sm hover:bg-slate-700 transition-colors">
+              <span>Add an existing account</span>
+              <FaPlus className="text-sm" />
             </button>
           </div>
         </div>

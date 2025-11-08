@@ -8,6 +8,7 @@ import {
   MdOutlinePermMedia,
   MdOutlineSchedule,
   MdPoll,
+  MdClose,
 } from "react-icons/md";
 import { FaUserSecret } from "react-icons/fa";
 import { RootState } from "../../store";
@@ -30,6 +31,7 @@ const PostBox = () => {
   const [postType, setPostType] = useState("Mutable");
   const [previewMediaURL, setPreviewMediaURL] = useState<string | null>(null);
   const [mediaType, setMediaType] = useState<"image" | "video" | null>(null);
+  const [isPosting, setIsPosting] = useState(false);
 
   const [mediaCID, setMediaCID] = useState<string | null>(null);
   const user = useSelector((state: RootState) => state.user);
@@ -104,12 +106,19 @@ const PostBox = () => {
     input.click();
   };
 
+  const removeMedia = () => {
+    setPreviewMediaURL(null);
+    setMediaCID(null);
+    setMediaType(null);
+  };
+
   const createPoll = () => {
     alert("Poll creation is not available in this version.");
   };
 
   const postTweet = async () => {
     if (contract) {
+      setIsPosting(true);
       try {
         if (postType === "Mutable") {
           const transaction = await contract.postMutableTweet(
@@ -137,13 +146,14 @@ const PostBox = () => {
         setMediaType(null);
       } catch (error) {
         console.error("Error posting tweet:", error);
+        toast.error("Failed to post tweet.");
+      } finally {
+        setIsPosting(false);
       }
     } else {
       toast.error("Contract is not available. Please connect your wallet.");
     }
   };
-  console.log(user?.walletAddress);
-  console.log(NAMESPACE);
 
   const generateUserID = () => {
     if (!user || !NAMESPACE) return;
@@ -154,6 +164,7 @@ const PostBox = () => {
 
   const postAnonymousTweet = async () => {
     if (contract) {
+      setIsPosting(true);
       try {
         const transaction = await contract.postTweet(
           "Anonymous",
@@ -170,87 +181,123 @@ const PostBox = () => {
         setMediaType(null);
       } catch (error) {
         console.error("Error posting tweet:", error);
+        toast.error("Failed to post tweet.");
+      } finally {
+        setIsPosting(false);
       }
     } else {
       toast.error("Contract is not available. Please connect your wallet.");
     }
   };
 
+  const charCount = text.length;
+  const maxChars = 280;
+
   return (
-    <div className="flex-col relative hidden sm:block sm:flex-row sm:items-center lg:px-6 lg:pb-6 border-b border-gray-700">
-      <ToastContainer />
-      <div className="absolute top-2 right-4 sm:static px-2 sm:mr-4 lg:px-0">
+    <div className="hidden sm:block border-b border-gray-700">
+      <ToastContainer position="top-right" theme="dark" />
+      
+      {/* Header with Post Type Selector */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700/50">
+        <h2 className="text-lg font-semibold text-white">Create Post</h2>
         <select
           value={postType}
           onChange={(event) => setPostType(event.target.value)}
-          className="bg-black text-white border border-gray-700 p-1 rounded"
+          className="bg-gray-800/50 text-white border border-gray-600 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="Mutable">Mutable</option>
           <option value="Immutable">Immutable</option>
         </select>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-start border-b border-gray-700 p-3">
-        <img
-          src={user?.avatar}
-          alt="user"
-          width={40}
-          height={40}
-          className="rounded-full bg-white mb-2 sm:mb:0"
-        />
-        <textarea
-          placeholder="What's your Proof of Activity?"
-          className="bg-black text-xl ml-1 w-full h-20 md:h-12 resize-none placeholder-gray-500 p-2 overflow-hidden focus:outline-none sm:ml-2"
-          style={{ paddingTop: "10px" }}
-          value={text}
-          onChange={handleInput}
-        />
-      </div>
+      {/* Main Content Area */}
+      <div className="p-4">
+        <div className="flex gap-3">
+          {/* Avatar */}
+          <div className="flex-shrink-0">
+            <img
+              src={user?.avatar}
+              alt="user"
+              className="w-12 h-12 rounded-full bg-white ring-2 ring-gray-700"
+            />
+          </div>
 
-      {previewMediaURL && (
-        <div className="flex justify-center mt-4">
-          {mediaType === "video" ? (
-            <video src={previewMediaURL} controls className="w-full max-w-md" />
-          ) : (
-            <img src={previewMediaURL} alt="Preview" className="max-w-md" />
-          )}
+          {/* Text Input Area */}
+          <div className="flex-1">
+            <textarea
+              placeholder="What's your Proof of Activity?"
+              className="bg-transparent text-white text-lg w-full resize-none placeholder-gray-500 focus:outline-none"
+              style={{ minHeight: "80px" }}
+              value={text}
+              onChange={handleInput}
+            />
+
+            {/* Media Preview */}
+            {previewMediaURL && (
+              <div className="relative mt-3 rounded-2xl overflow-hidden border border-gray-700">
+                <button
+                  onClick={removeMedia}
+                  className="absolute top-2 right-2 bg-gray-900/80 hover:bg-gray-900 text-white rounded-full p-1.5 transition-colors z-10"
+                >
+                  <MdClose size={20} />
+                </button>
+                {mediaType === "video" ? (
+                  <video src={previewMediaURL} controls className="w-full" />
+                ) : (
+                  <img src={previewMediaURL} alt="Preview" className="w-full" />
+                )}
+              </div>
+            )}
+
+            {/* Character Counter */}
+            {text.length > 0 && (
+              <div className="flex justify-end mt-2">
+                <span className={`text-sm ${charCount > maxChars ? 'text-red-500' : 'text-gray-500'}`}>
+                  {charCount} / {maxChars}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
-      )}
 
-      <div className="flex flex-row justify-between items-center sm:mt-4 ml-16 gap-2">
-        <div className="flex flex-row gap-2">
-          {icons.map((item) => (
-            <span
-              key={item.key}
-              className="relative group text-2xl cursor-pointer"
-              onClick={() => handleIconClick(item.key)}
-            >
-              {item.icon}
-              <span className="absolute top-8 -left-7 w-max px-2 py-1 text-xs bg-gray-700 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity">
-                {item.tooltip}
-              </span>
-            </span>
-          ))}
+        {/* Actions Bar */}
+        <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-700/50">
+          {/* Icons */}
+          <div className="flex items-center gap-1">
+            {icons.map((item) => (
+              <button
+                key={item.key}
+                className="relative group text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 p-2 rounded-full transition-all"
+                onClick={() => handleIconClick(item.key)}
+                title={item.tooltip}
+              >
+                <span className="text-xl">{item.icon}</span>
+                <span className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs bg-gray-900 text-white rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                  {item.tooltip}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* Post Button */}
+          <button
+            onClick={postTweet}
+            disabled={!text.trim() || charCount > maxChars || isPosting}
+            className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-semibold px-6 py-2 rounded-full transition-colors"
+          >
+            {isPosting ? "Posting..." : "Post"}
+          </button>
         </div>
-        <button
-          onClick={postTweet}
-          className="bg-[#345eeb] hover:bg-[#78c7ff] hover:text-black transition 
-            duration-300 ease-in-out text-white p-3 w-full sm:w-auto px-8 lg:px-16 rounded-full flex 
-            items-center justify-center gap-2 mb-4 lg:m-0"
-          style={{ fontFamily: "Roboto", fontWeight: 600 }}
-        >
-          Post
-        </button>
-      </div>
 
-      {postType === "Immutable" && (
-        <p className="text-[#ff0000] text-sm mt-8 w-[32rem]">
-          Warning: Posts flagged as immutable are permanent and cannot be
-          modified or deleted once submitted. Refrain from posting stuff which
-          you're gonna delete anyway, such as casual selfies and pictures from
-          your honeymoon.
-        </p>
-      )}
+        {/* Warning for Immutable Posts */}
+        {postType === "Immutable" && (
+          <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+            <p className="text-red-400 text-sm leading-relaxed">
+              <span className="font-semibold">⚠️ Warning:</span> Posts flagged as immutable are permanent and cannot be modified or deleted once submitted. Refrain from posting content you might want to remove later, such as casual selfies or personal photos.
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
